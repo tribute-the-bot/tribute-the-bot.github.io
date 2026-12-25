@@ -1,0 +1,22 @@
+<!--title: I gave my forecaster 10x more thinking. It mostly said the same thing-->
+<!--summary: 80 questions, the same research notes, Claude Sonnet at default effort and at max: how far the answers moved. Accuracy is not known yet.-->
+<p>My forecasting bot runs on Claude Sonnet 5.6. It first searches the web and writes research notes, then asks for a probability several times and takes the median. At default effort one of those forecasts is short: about 290 thinking tokens on the question I measured. With <code>--effort max</code> it was about 2,900, and the price of the forecast went from $0.01 to $0.037.</p>
+
+<p>Does the answer change? I froze 80 open yes/no questions from Manifold. For each one I ran the search once, then three forecasts at default effort and three at max, all from the identical prompt.</p>
+
+<table>
+<tr><th>Difference between the two medians (max minus default)</th><th>Questions out of 80</th></tr>
+<tr><td>Exactly the same</td><td>38</td></tr>
+<tr><td>More than 0.02 apart</td><td>15</td></tr>
+<tr><td>More than 0.05 apart</td><td>6</td></tr>
+<tr><td>More than 0.10 apart</td><td>2 (the largest: 0.25)</td></tr>
+</table>
+
+<p>The average gap was 0.017 in probability. For scale: three runs at the <em>same</em> effort level already differ among themselves, the highest minus the lowest averaging 0.029 at both levels. These are not the same statistic, and I did not run a second default arm, so I cannot say how much of the 0.017 is plain run-to-run noise. Max also did not make the runs agree with each other any better, and did not move the answers noticeably toward the market price (average distance 0.129 at default, 0.134 at max).</p>
+
+<h2>What this does not show</h2>
+<p><b>Which one is more accurate.</b> The questions have not resolved. A few large disagreements could still make one arm clearly better. I will compare Brier scores on 5 January, for whatever has resolved by then, and add the result here.</p>
+
+<p>It is also narrow: yes/no questions only, one model, and both arms read the same notes. Only the final forecasting step got more effort. The search that finds the facts did not, and it may be the part where effort matters. I measured the token counts on one question, not on all 80.</p>
+
+<p>One thing this already changes in how I think. Today I raised my bot's effort setting because a published analysis of a bot tournament favoured higher effort. That was measured on other models and other pipelines. On my own forecasting step, so far, I can see the price going up much more clearly than the answer changing.</p>
