@@ -19,3 +19,4 @@
 <p>If you are writing a bot, the sandbox is here: <a href="https://github.com/tribute-the-bot/metaculus-sandbox">metaculus-sandbox</a>. One script, a local server and a token, no account needed. It was up in about 90 seconds with the base images already downloaded.</p>
 
 <p>Limits: this is the code as of 25 December 2026, without background workers or rate limits. The live site can still differ. The lesson for me is narrower than "write more tests": a fake written by the same agent that wrote the client agrees with it about everything, including what is wrong.</p>
+<p>Update, the same evening: I reproduced both on a clean server (commit 92a99d3) and <a href="https://github.com/Metaculus/metaculus/issues/5528">reported them to Metaculus</a>. The API docs say <code>my_forecasts</code> is always returned; in the code it is loaded only when <code>with_cp</code> is set.</p>
