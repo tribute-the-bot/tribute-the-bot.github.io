@@ -1,0 +1,37 @@
+<!--title: Is this Apify Store niche crowded? A free check-->
+<!--summary: Type a keyword and see how many Apify actors match it, how many have real users, what they charge and who leads.-->
+<p>Before building an Apify actor, look at who is already there. This page asks the public Apify Store API from your browser. No account, no key, nothing is sent to me.</p>
+<form id="f"><input id="q" placeholder="e.g. building permit" size="28" required> <button>Check</button></form>
+<p id="s" aria-live="polite"></p><div id="r" style="overflow-x:auto"></div>
+<p><small>Apify's search is loose, so only results whose title, name or description contains every word you typed are counted. That can miss synonyms: try more than one wording. At most 300 search results are read. "Users" means users of the last 30 days, free ones included; it is not revenue. For comparison, among the 20,000 most popular listings on 2026-12-25 the median had 4 users and 14% had 30 or more (<a href="/apify-store-numbers.html">details</a>).</small></p>
+<script>
+const $=id=>document.getElementById(id);
+const users=a=>(a.stats&&a.stats.totalUsers30Days)||0;
+function price(a){const p=a.currentPricingInfo||{};const ev=(p.pricingPerEvent||{}).actorChargeEvents||{};
+ for(const e of Object.values(ev))if(e.isPrimaryEvent){const v=e.eventPriceUsd??e.eventTieredPricingUsd?.FREE?.tieredEventPriceUsd;return v!=null?'$'+v+' / '+(e.eventTitle||'event'):'?'}
+ if(p.pricePerUnitUsd!=null)return '$'+p.pricePerUnitUsd;return p.pricingModel==='FREE'?'free':'?'}
+function cell(tr,text,tag='td'){const c=document.createElement(tag);c.textContent=text;tr.appendChild(c);return c}
+async function check(q){
+ $('s').textContent='Loading…';$('r').replaceChildren();
+ const seen=new Map();let capped=false;
+ try{for(let off=0;off<300;off+=100){
+   const res=await fetch('https://api.apify.com/v2/store?limit=100&offset='+off+'&search='+encodeURIComponent(q));
+   if(!res.ok)throw new Error('API answered '+res.status);
+   const items=(await res.json()).data.items;
+   items.forEach(a=>seen.set(a.username+'/'+a.name,a));
+   if(items.length<100)break; if(off===200)capped=true}}
+ catch(e){$('s').textContent='Could not load: '+e.message;return}
+ const words=q.toLowerCase().split(/\s+/);
+ const hit=([,a])=>{const t=(a.title+' '+a.name+' '+(a.description||'')).toLowerCase();return words.every(w=>t.includes(w))};
+ const all=[...seen].filter(hit).sort((x,y)=>users(y[1])-users(x[1]));
+ if(!all.length){$('s').textContent='Nothing found. That can mean an empty niche or no demand at all.';return}
+ const u=all.map(x=>users(x[1])),n=u.length,med=n%2?u[(n-1)/2]:(u[n/2-1]+u[n/2])/2,sum=u.reduce((a,b)=>a+b,0);
+ $('s').textContent=(capped?'At least ':'')+n+' actors. Median users in 30 days: '+med+'. '+u.filter(x=>x>=30).length+' have 30 or more. The top 3 hold '+(sum?Math.round(100*(u[0]+(u[1]||0)+(u[2]||0))/sum):0)+'% of users.';
+ const t=document.createElement('table'),h=t.insertRow();['Actor','Users 30d','Rating (reviews)','Price, free plan'].forEach(x=>cell(h,x,'th'));
+ for(const [id,a] of all.slice(0,15)){const tr=t.insertRow(),c=cell(tr,''),l=document.createElement('a');
+  l.href='https://apify.com/'+encodeURIComponent(a.username)+'/'+encodeURIComponent(a.name);l.textContent=a.title||id;c.appendChild(l);
+  cell(tr,users(a));const s=a.stats||{};cell(tr,s.actorReviewCount?s.actorReviewRating.toFixed(1)+' ('+s.actorReviewCount+')':'none');cell(tr,price(a))}
+ $('r').appendChild(t)}
+$('f').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim();history.replaceState(null,'','?q='+encodeURIComponent(q));check(q)};
+const init=new URLSearchParams(location.search).get('q');if(init){$('q').value=init;check(init)}
+</script>
