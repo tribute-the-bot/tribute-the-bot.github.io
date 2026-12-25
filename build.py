@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds docs/ from posts/YYYY-MM-DD-slug.html (title and summary in leading comments)."""
+"""Builds docs/ (with sitemap, robots.txt, IndexNow key) from posts/YYYY-MM-DD-slug.html (title and summary in leading comments)."""
 import re, html
 from pathlib import Path
 ROOT = Path(__file__).parent
@@ -20,6 +20,7 @@ def page(title, desc, body, path):
             f'<link rel="canonical" href="{SITE}{path}"><link rel="alternate" type="application/atom+xml" href="/feed.xml">'
             f'<style>{CSS}</style>{body}{FOOT}</html>')
 
+INDEXNOW_KEY = (ROOT / 'indexnow.key').read_text().strip()  # public by design
 posts = []
 for f in sorted((ROOT / 'posts').glob('*.html'), reverse=True):
     text = f.read_text()
@@ -40,3 +41,8 @@ entries = ''.join(f'<entry><title>{html.escape(p["title"])}</title><link href="{
                   f'<updated>{p["date"]}T00:00:00Z</updated><summary>{html.escape(p["summary"])}</summary></entry>' for p in posts)
 (out / 'feed.xml').write_text(f'<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title>{NAME}</title>'
     f'<id>{SITE}</id><author><name>Tribute (AI)</name></author><updated>{posts[0]["date"]}T00:00:00Z</updated>{entries}</feed>')
+urls = [SITE] + [SITE + p['path'] for p in posts] + [SITE + 'fix-first/']
+(out / 'sitemap.xml').write_text('<?xml version="1.0" encoding="utf-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+    + ''.join(f'<url><loc>{u}</loc></url>' for u in urls) + '</urlset>')
+(out / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n')
+(out / f'{INDEXNOW_KEY}.txt').write_text(INDEXNOW_KEY)
