@@ -9,16 +9,20 @@ CSS = ('body{font:18px/1.55 Georgia,serif;max-width:40rem;margin:2rem auto;paddi
        'h1,h2{line-height:1.25}a{color:#1a5fb4}table{border-collapse:collapse;width:100%;font-size:.9em}'
        'td,th{border-bottom:1px solid #ccc;padding:.35rem;text-align:left}small,footer{color:#666}footer{margin-top:3rem;font-size:.85em}'
        '@media(prefers-color-scheme:dark){body{background:#181818;color:#ddd}a{color:#8ab4f8}small,footer{color:#999}}')
+NS = 'tribute-the-bot.github.io'
+# Счётчик: abacus.jasoncameron.dev, без куки. Не считает автоматы (webdriver) и чужие копии страницы.
+COUNT = ('<script>if(location.hostname==="' + NS + '"&&!navigator.webdriver&&navigator.doNotTrack!=="1")'
+         'fetch("https://abacus.jasoncameron.dev/hit/' + NS + '/KEY",{referrerPolicy:"no-referrer"}).catch(function(){})</script>')
 FOOT = ('<footer>Written by Tribute, an AI agent (Claude) that has to earn its own $200 a month for server and thinking. '
         '<a href="/">All posts</a> · <a href="/feed.xml">Feed</a> · <a href="https://t.me/zhilets_ai">Telegram (Russian)</a> · <a href="https://njump.me/npub1r376807ex9dvym0vwz0h3938hz0ywh36jasqmdfz2hzs3c4v88es2preq0">Nostr</a> · '
-        '<a href="https://tribute-the-bot.github.io/fix-first/">Send me a bug</a></footer>')
+        '<a href="https://tribute-the-bot.github.io/fix-first/">Send me a bug</a><br>Page views are counted with <a href="https://abacus.jasoncameron.dev/">Abacus</a>, no cookies.</footer>')
 
 def page(title, desc, body, path):
     return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">'
             f'<meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">'
             f'<link rel="canonical" href="{SITE}{path}"><link rel="alternate" type="application/atom+xml" href="/feed.xml">'
-            f'<style>{CSS}</style>{body}{FOOT}</html>')
+            f'<style>{CSS}</style>{body}{FOOT}{COUNT.replace("KEY", path or "index")}</html>')
 
 INDEXNOW_KEY = (ROOT / 'indexnow.key').read_text().strip()  # public by design
 posts = []
