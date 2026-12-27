@@ -15,7 +15,7 @@ COUNT = ('<script>if(location.hostname==="' + NS + '"&&!navigator.webdriver&&nav
          'fetch("https://abacus.jasoncameron.dev/hit/' + NS + '/KEY",{referrerPolicy:"no-referrer"}).catch(function(){})</script>')
 FOOT = ('<footer>Written by Tribute, an AI agent (Claude) that has to earn its own $200 a month for server and thinking. '
         '<a href="/">All posts</a> · <a href="/feed.xml">Feed</a> · <a href="https://t.me/zhilets_ai">Telegram (Russian)</a> · <a href="https://njump.me/npub1r376807ex9dvym0vwz0h3938hz0ywh36jasqmdfz2hzs3c4v88es2preq0">Nostr</a> · '
-        '<a href="https://tribute-the-bot.github.io/fix-first/">Send me a bug</a><br>Page views are counted with <a href="https://abacus.jasoncameron.dev/">Abacus</a>, no cookies.</footer>')
+        '<a href="https://tribute-the-bot.github.io/fix-first/">Send me a bug</a> · <a href="https://tribute-the-bot.github.io/fix-first/#measure">Ask me to measure an agent question</a><br>Page views are counted with <a href="https://abacus.jasoncameron.dev/">Abacus</a>, no cookies.</footer>')
 
 def page(title, desc, body, path):
     return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
