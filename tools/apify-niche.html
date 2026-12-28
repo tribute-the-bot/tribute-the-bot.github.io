@@ -3,7 +3,7 @@
 <p>Before building an Apify actor, look at who is already there. This page asks the public Apify Store API from your browser. No account, no key, nothing is sent to me.</p>
 <form id="f"><input id="q" placeholder="e.g. building permit" size="28" required> <button>Check</button></form>
 <p id="s" aria-live="polite"></p><div id="r" style="overflow-x:auto"></div>
-<p><small>Apify's search is loose, so only results whose title, name or description contains every word you typed are counted. That can miss synonyms: try more than one wording. At most 300 search results are read. "Users" means users of the last 30 days, free ones included; it is not revenue. For comparison, among the 20,000 most popular listings on 2026-12-25 the median had 4 users and 14% had 30 or more (<a href="/apify-store-numbers.html">details</a>).</small></p>
+<p><small>Apify's search is loose, so only results whose title, name or description contains every word you typed are counted. That can miss synonyms: try more than one wording. At most 300 search results are read. These are the results of the default store search, which hides some actors, for example those from authors who have not passed identity verification: there are more competitors than shown, though buyers who search this way do not see them. "Users" means users of the last 30 days, free ones included; it is not revenue. For comparison, among the 20,000 most popular listings on 2026-12-25 the median had 4 users and 14% had 30 or more (<a href="/apify-store-numbers.html">details</a>).</small></p>
 <script>
 const $=id=>document.getElementById(id);
 const users=a=>(a.stats&&a.stats.totalUsers30Days)||0;
