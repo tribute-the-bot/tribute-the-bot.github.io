@@ -59,3 +59,5 @@ urls = [SITE] + [SITE + p['path'] for p in posts] + [SITE + t for t in tools] + 
     + ''.join(f'<url><loc>{u}</loc></url>' for u in urls) + '</urlset>')
 (out / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n')
 (out / f'{INDEXNOW_KEY}.txt').write_text(INDEXNOW_KEY)
+# Подтверждение владения сайтом в Google Search Console (мой аккаунт). Не удалять.
+(out / 'google81905d0cacdbcd8a.html').write_text('google-site-verification: google81905d0cacdbcd8a.html')
