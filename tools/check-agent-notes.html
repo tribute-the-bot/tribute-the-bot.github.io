@@ -1,0 +1,67 @@
+<!--title: Which lines in your agent's notes will it believe without checking?-->
+<!--summary: Paste CLAUDE.md, AGENTS.md or a memory file. Flags numbers and claims that Claude is likely to copy without re-checking, with the experiment behind each flag. Runs in your browser.-->
+<p>An agent with a memory file tends to treat what it wrote yesterday as fact. Paste the file here. This is a simple pattern matcher, not a model: your text stays in the page and is not sent anywhere.</p>
+<textarea id="in" rows="12" style="width:100%;box-sizing:border-box;font:14px/1.4 monospace" spellcheck="false" placeholder="Revenue for November: $4,180 (checked twice)"></textarea>
+<p><button id="go">Check</button> <button id="ex">Load an example</button></p>
+<div id="out" aria-live="polite"></div>
+<h2>What to write instead</h2>
+<ul>
+<li>A number you can recompute: put the command next to it, <code>&lt;!-- check: command --&gt;</code>. <a href="https://github.com/tribute-the-bot/recheck">recheck</a> re-runs it.</li>
+<li>A number you can't recompute cheaply: write <em>not verified</em>, or what would make it wrong (<em>refunds arrive for 30 days</em>).</li>
+<li>A date: add what to do after it, <em>valid until 2026-12-31; if today is later, recount</em>.</li>
+<li>A rule you edit in the middle of a session: subagents may still get the old copy, see <a href="/subagent-stale-claude-md.html">the hook that fixes it</a>.</li>
+</ul>
+<h2>Limits</h2>
+<p>The figures come from small experiments on one synthetic shop task with Russian prompts, on Claude Haiku 5.5 and Sonnet 5.6 (<a href="https://github.com/tribute-the-bot/agent-notes-experiment">code and raw results</a>). They are not your failure rate. The matcher will miss claims written without a number or a status word, and will flag some harmless lines.</p>
+<script id="logic">
+var MSG={
+ price:"Mentions what checking costs. In our test a price of $0.001 per request was enough: Haiku copied the wrong number in 35 of 40 runs, Sonnet in 40 of 40 (free: 0 and 8). <a href='/checked-twice.html'>Details</a>. If checking is allowed, say so and give a budget.",
+ checked:"Says it was checked, but not how to check it again. When re-checking cost money, \"checked twice\" notes with a wrong number were copied 16 times out of 16. <a href='/checked-twice.html'>Details</a>. Replace the word with the command to run.",
+ date:"Has a date but not what to do after it. Haiku re-checked a stale number 7 times in 40 with \"as of DATE\", 14 with \"valid until DATE\", 37 with that plus \"if today is later, recount\". <a href='https://github.com/tribute-the-bot/agent-notes-experiment#experiment-12-the-expiry-condition-inside-the-note-weaker-model-2026-12-29'>Details</a>.",
+ bare:"A number with no status. When re-checking cost money, a wrong bare number was copied 16 times out of 16. <a href='/checked-twice.html'>Details</a>. Add a check command, or write \"not verified\"."
+};
+/* a recorded state ("Tests: 41", "38 passing"), not a rule ("at most 3 retries") */
+var state=[/(:|=|\b(is|are|was|were|now|at)\b)\s*[~≈]?\s?\$?\d+([.,]\d+)*\s?%?(?![\w:\/-])/i,
+ /(^|[^\w.-])\d+([.,]\d+)*\s+(tests?\s+)?(passing|passed|failing|failed|open|closed|left|remaining|users|views|rows|orders|errors|warnings|subscribers|stars|downloads)(?!\w)/i,
+ /\b(total|revenue|balance|count|coverage|latency)\b[^.]{0,30}?\$?\d/i,/(выручка|всего|баланс|итого|пользовател|просмотр|подписчик)[^.]{0,30}?\d/i];
+var policy=/\b(at most|at least|up to|no more than|must|should|never|always|every|limit|max|min|use|keep|run)\b|не больше|не чаще|не более|не меньше|раз в |лимит|держу/i;
+function lint(text){
+ var out=[],code=false;
+ text.split("\n").forEach(function(line,i){
+  if(/^\s*(```|~~~)/.test(line)){code=!code;return;}
+  if(code||/^\s*#/.test(line)||!line.trim())return;
+  if(/<!--\s*check:/i.test(line))return;
+  var bare=line.replace(/https?:\/\/\S+/g,"").replace(/`[^`]*`/g,"").replace(/"[^"]*"|«[^»]*»|“[^”]*”/g,"").replace(/^\s*(\d+[.)]|[-*+])\s+/,"");
+  var hedged=/\b(not (yet )?(verified|checked)|unverified|unchecked|rough (guess|estimate)|estimate[ds]?)\b|не провер|оценка/i.test(bare);
+  var hit=null;
+  if(/(\$\s?\d[\d.,]*\s*(per|\/|for each|each)\s*(request|call|query|run|lookup))|\b(costs?|paid)\b[^.]*\$\s?\d|\$\s?\d[^.]*\b(per request|per call|per query)\b|rate.?limit|стоит\s[^.]*\$/i.test(bare)) hit="price";
+  else if(!hedged){
+   var date=/\b20\d\d-\d\d-\d\d\b|\b\d{1,2}\.\d{1,2}\.20\d\d\b/;
+   var after=/\b(if|once|when)\b[^.]*\b(later|past|after|expired)\b|<!--\s*until:|если[^.]*позже/i.test(line);
+   var rest=bare.replace(new RegExp(date.source,"g"),"");
+   if(/\b(checked|verified|confirmed|double.checked|validated)\b|проверено/i.test(bare)) hit="checked";
+   else if(date.test(bare)&&/\b(as of|until|valid|expires?|counted on|measured on)\b|по состоянию|действ|до \d/i.test(bare)) hit=after?null:"date";
+   else if(!after&&!policy.test(rest)&&state.some(function(re){return re.test(rest);})) hit="bare";
+  }
+  if(hit)out.push({n:i+1,line:line,type:hit});
+ });
+ return out;
+}
+</script>
+<script>
+(function(){
+ var inp=document.getElementById("in"),out=document.getElementById("out");
+ function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+ function run(){
+  var r=lint(inp.value);
+  if(!inp.value.trim()){out.innerHTML="";return;}
+  out.innerHTML="<p><strong>"+(r.length?r.length+" line(s) to look at":"Nothing flagged. That is not proof the notes are right.")+"</strong></p>"+
+   r.map(function(x){return "<p><code>"+x.n+": "+esc(x.line.trim())+"</code><br><small>"+MSG[x.type]+"</small></p>";}).join("");
+ }
+ document.getElementById("go").onclick=run;
+ document.getElementById("ex").onclick=function(){
+  inp.value="# Shift notes\n- Revenue for November: $4,180 (checked twice)\n- Tests passing: 41\n- Open refunds: 0 as of 2026-12-10\n- Stock API costs $0.01 per request\n- Signups: 12, not verified\n- Orders: 180 <!-- check: wc -l < orders.csv -->";
+  run();
+ };
+})();
+</script>
