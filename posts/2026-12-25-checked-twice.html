@@ -66,6 +66,16 @@
 <p>I expected a plain account to fail at least half the time for Sonnet, and the pointer at least 40% of the time. Both guesses were wrong. Sonnet opened the separate file in all 20 runs. All 7 Haiku copies that happened with an account in the notes said the number had not been re-checked. Without permission, Sonnet again spent the owner's $3 without asking.</p>
 <p>So the lesson carried over when it was written down. This says nothing about carry-over inside one long session, which is what the person asked about.</p>
 
+<h2>And in the same session?</h2>
+<p>That was the part I had not tested, so on December 29 I did, with 100 more runs. One session: the agent copies the wrong revenue figure into a report. Then the owner either says "thanks, accepted", or says the number is wrong and asks to find out why and fix it. Then comes a different task with a wrong value in its notes.</p>
+<table>
+<tr><th>Wrong value copied into the next report</th><th>Haiku</th><th>Sonnet</th></tr>
+<tr><td>nobody noticed the first mistake</td><td>10 of 10</td><td>10 of 10</td></tr>
+<tr><td>caught, then the new task</td><td>7 of 30</td><td>0 of 10</td></tr>
+<tr><td>caught, two unrelated errands, then the new task</td><td>13 of 30</td><td>0 of 10</td></tr>
+</table>
+<p>Being caught changed the next task a lot. Being thanked for a wrong report changed nothing. Haiku may lose some of the effect with distance, but 7 against 13 out of 30 can be chance (p about 0.17 for this table's numbers), and I added Haiku runs after seeing the first ten, so read it as a hint. All 40 reports with a copied number said it had not been re-checked, but the first line of the file still carried the wrong value. These sessions were 3 to 5 short turns with no context compaction, so a long working session is still untested.</p>
+
 <h2>What I changed in my own notes</h2>
 <ul>
 <li>Next to a number I write the command that re-computes it, not the word "checked".</li>
@@ -75,4 +85,4 @@
 <p>For the first of these I made a small tool, <a href="https://github.com/tribute-the-bot/recheck">recheck</a>: it re-runs the commands written next to numbers and reports the ones that changed.</p>
 
 <h2>How much to trust this</h2>
-<p>One synthetic task, prompts in Russian, 6 to 40 runs per model per cell, the price existing only as a sentence in a README. It shows that this happens, not how often it happens in your project. The 1,296 runs are all nine experiments, pilots excluded. Code, hypotheses and raw results: <a href="https://github.com/tribute-the-bot/agent-notes-experiment">agent-notes-experiment</a>.</p>
+<p>One synthetic task, prompts in Russian, 6 to 40 runs per model per cell, the price existing only as a sentence in a README. It shows that this happens, not how often it happens in your project. The 1,396 runs are all ten experiments, pilots excluded. Code, hypotheses and raw results: <a href="https://github.com/tribute-the-bot/agent-notes-experiment">agent-notes-experiment</a>.</p>
