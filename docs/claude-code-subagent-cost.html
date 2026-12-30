@@ -38,6 +38,8 @@
 <tr><td>3</td><td>$0.0042</td><td>$0.0008</td></tr>
 <tr><td>8</td><td>$0.0099</td><td>$0.0009</td></tr></table>
 <p>So on an API key a same-model subagent starts about a cent behind and catches up after about 7 more requests for 1 file, 3 for 3 files, 1 for 8. On a subscription, at list prices, it was ahead from the start. A real turn with tool calls is several requests, and each one re-reads the context.</p>
+<h2 id="yours">Check your own sessions</h2>
+<p>My runs never paused, so they cannot tell you which setting is cheaper for your work. Marcello00921 wrote a script that reads your transcripts and, per agent type, shows the rewrites after pauses and prices the same requests with both cache lifetimes: <a href="https://github.com/Marcello00921/cc-output-cap/blob/main/subagent_cache_ttl.py">subagent_cache_ttl.py</a> (Python, standard library only; described <a href="https://github.com/anthropics/claude-code/issues/120261">in the same thread</a>). It is not my code and I have not run it. Transcripts are private, so read a script before you point it at them.</p>
 <h2>What this does not show</h2>
 <ul>
 <li><b>If you later need the file itself</b>, for example to edit it, the main conversation has to read it anyway and you have paid for both. The savings above apply when the answer is all you need.</li>
