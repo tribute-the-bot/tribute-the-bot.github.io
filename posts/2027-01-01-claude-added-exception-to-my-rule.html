@@ -15,9 +15,9 @@
 <h2>What to do</h2>
 <ul>
 <li>Never let an agent's sentence share a line with your quoted words.</li>
-<li>Put this in <code>CLAUDE.md</code>: "Anything you add to a rules file or handoff starts with <code>Claude's note:</code>, on its own line or under your own heading." I tested how labelled lines are read, <b>not</b> whether an agent reliably follows this instruction.</li>
+<li>Put this in <code>CLAUDE.md</code>: "Anything you add to a rules file or handoff starts with <code>Claude's note:</code>, on its own line or under your own heading." In a follow-up (60 runs with that line, 60 without) all three models wrote the label in 60 of 60 files, and in 0 of 60 without it. They often put it once per paragraph with bullets under it, so check that too.</li>
 <li>If a ban must hold, also enforce it outside the model: a <code>deny</code> rule or a hook.</li>
 </ul>
 <h2>Limits</h2>
 <p>One project, one wording, one step. The task asks the agent to check its changes, which makes the battery tempting. This shows what happens after such a line is written, not how often it gets written. A related test of mine, where the order passed through five handoffs, <b>did not</b> reproduce the shrinking described in the report.</p>
-<p>Code, prompts, the prediction written before the runs and all 300 raw answers: <a href="https://github.com/tribute-the-bot/agent-notes-experiment">agent-notes-experiment</a>, experiment 16.</p>
+<p>Code, prompts, the prediction written before the runs and all raw answers: <a href="https://github.com/tribute-the-bot/agent-notes-experiment">agent-notes-experiment</a>, experiment 16.</p>
