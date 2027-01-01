@@ -4,7 +4,7 @@
 <p>The template moved to Spring on 30 December (<a href="https://github.com/Metaculus/metac-bot-template/pull/142">#142</a>). Forks do not update themselves. In tournament mode the template reads <code>client.CURRENT_AI_COMPETITION_ID</code> from the <code>forecasting-tools</code> package, and your <code>uv.lock</code> decides which version you get. Up to 0.3.8 that constant is the Fall 2026 tournament. From 0.3.9 it is Spring 2027 (project 33232).</p>
 <p>Nothing raises an error. The same run also covers MiniBench, so your Actions can stay green and busy while the seasonal part looks in the wrong place.</p>
 <h2>Check</h2>
-<p>Open <code>uv.lock</code> and find <code>name = "forecasting-tools"</code>. If the version below it is lower than 0.3.9 and your <code>main.py</code> uses <code>CURRENT_AI_COMPETITION_ID</code>, you are still on Fall.</p>
+<p>Fastest: <a href="check-fork.html">paste your fork here</a> and your browser reads the two files for you. By hand: open <code>uv.lock</code> and find <code>name = "forecasting-tools"</code>. If the version below it is lower than 0.3.9 and your <code>main.py</code> uses <code>CURRENT_AI_COMPETITION_ID</code>, you are still on Fall.</p>
 <h2>Fix</h2>
 <p>Press <b>Sync fork</b> on GitHub. If you changed too much for that, update the one package and commit the lock file:</p>
 <pre>uv lock --upgrade-package forecasting-tools
