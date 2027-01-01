@@ -9,7 +9,7 @@ function classify(main, version) {
   var re = /forecast_on_tournament\(\s*([^,\n)]+)/g, m, args = [];
   while ((m = re.exec(code))) { var a = m[1].trim(); if (!/minibench|cup/i.test(a)) args.push(a); }
   if (!args.length) return ["unknown", ""];
-  var s = args.join(" ");
+  var s = args.join(", ");
   if (/SPRING_2027|spring-futureeval-2027|33232/.test(s)) return ["spring", s];
   if (s.indexOf("CURRENT_AI_COMPETITION_ID") >= 0) {
     if (!version) return ["unknown", s];
